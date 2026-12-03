@@ -2,11 +2,16 @@ name: debt_review_analytics
 version: "1.0.0"
 profile: debt_review_analytics
 
+vars:
+  landing_path: /Volumes/debt_review/raw/landing
+
 models:
   debt_review_analytics:
+    bronze:
+      +materialized: table
     staging:
       +materialized: view
     intermediate:
       +materialized: view
     marts:
-      +martialized: table
+      +materialized: table

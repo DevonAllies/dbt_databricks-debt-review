@@ -1,0 +1,12 @@
+name: debt_review_analytics
+version: "1.0.0"
+profile: debt_review_analytics
+
+models:
+  debt_review_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +martialized: table

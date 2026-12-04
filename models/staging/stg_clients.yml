@@ -1,0 +1,32 @@
+models:
+  - name: stg_clients
+    description: >
+      One row per applicant, cleaned:
+      duplicates removed, status and
+      province standardized, dates parsed.
+      Personal details excluded (POPIA)
+    columns:
+      - name: client_id
+        description: Client key
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - active
+                  - withdrawn
+                  - dropped_out
+                  - signed
+                  - completed
+      - name: province
+        description: >
+          Province name from the provinces seed. 
+          Empty means unmatched
+        data_tests:
+          - not_null
+      - name: application_date
+        data_tests:
+          - not_null

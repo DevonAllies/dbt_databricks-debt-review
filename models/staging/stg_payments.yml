@@ -1,0 +1,26 @@
+models:
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: amount
+        data_tests:
+          - not_null
+      - name: paid_on
+        data_tests:
+          - not_null
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [payment, reversal]
+      - name: client_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+              config:
+                severity: warn

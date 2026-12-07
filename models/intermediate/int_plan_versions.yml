@@ -1,0 +1,12 @@
+models:
+  - name: int_plan_versions
+    columns:
+      - name: client_id
+        data_tests:
+          - not_null
+      - name: monthly_instalment
+        data_tests:
+          - not_null
+      - name: effective_from
+        data_tests:
+          - not_null

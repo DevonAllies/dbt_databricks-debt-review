@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Review Retention Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a data case study shown to hiring managers, newspaper graphics desk
+   IDEA a feature page from a financial paper's graphics desk: finding as headline, annotated charts, a method box
+   PICTURE the warning-sign ladder: dropout risk climbing with each missed payment in a row
+   COLOUR pink ground #ffe3dc, ink #1a1817, teal #0d7680 leads marks, claret #990f3d for risk; night #1c1512
+   TYPE Libre Franklin 800 headlines + Libre Franklin text, JetBrains Mono for SQL only
+   LAYOUT laptop: headline + figures left, ladder chart right; phone: title, chart, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3ebe7);--muted:light-dark(#5d4f4a,#b9aaa4);--panel:light-dark(#fff1ec,#261d19);--rule:light-dark(#e8c4ba,#3d2f29);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e2557f);--tealsoft:light-dark(#9fcfd3,#1f5a60)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel);border-block:1px solid var(--rule)}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:22px;border-top:2px solid var(--ink);padding-top:16px}
+.fig-n{font-weight:800;font-size:clamp(28px,3.2vw,38px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig-l{font-size:14px;color:var(--muted);margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding-inline:max(5vw,16px)}
+.nav .in{display:flex;gap:4px 22px;flex-wrap:wrap;padding-block:10px;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;padding-block:6px}
+.nav a:hover{color:var(--teal)}
+.ladder{display:grid;gap:14px;margin-top:6px}
+.rung{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;align-items:center;gap:12px}
+.rung .lab{font-weight:600;font-size:15px}
+.rung .lab span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.track{height:46px;position:relative;border-left:2px solid var(--ink)}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--teal)}
+.bar.hot{background:var(--claret)}
+.rung .val{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.chart-h{font-weight:600;font-size:17px;margin:0 0 2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.q{border-top:2px solid var(--ink);padding-top:14px}
+.q .num{font-weight:800;color:var(--teal)}
+.fig{position:relative;height:250px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Libre Franklin",system-ui,sans-serif;fill:var(--muted)}
+svg text.strong{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.alt svg text.strong{stroke:var(--panel)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:13px;white-space:nowrap;display:none;z-index:3;box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+blockquote{margin:0;padding:18px 22px;background:var(--bg);border-left:4px solid var(--teal);border-radius:0 6px 6px 0}
+blockquote p{max-width:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:14px;margin:16px 0 22px}
+.tile{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.alt .tile{background:var(--bg)}
+.tile .fig-n{font-size:30px}
+.panel{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hrow .t{height:16px;background:color-mix(in srgb,var(--rule) 50%,transparent);border-radius:3px;overflow:hidden}
+.hrow .t b{display:block;height:100%;background:var(--teal)}
+.hrow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:18px 0 8px;counter-reset:s}
+.stn{position:relative;padding:14px 14px 14px 0;border-top:6px solid var(--teal)}
+.stn::before{content:"";position:absolute;top:-12px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--teal)}
+.alt .stn::before{background:var(--panel)}
+.stn:last-child{border-top-color:var(--claret)}
+.stn:last-child::before{border-color:var(--claret)}
+.stn h3{margin-top:8px}
+.stn p{font-size:14px;margin:0;color:var(--muted)}
+.stn code{font-size:12.5px}
+pre{background:#1a1817;color:#f3ebe7;border-radius:8px;padding:16px 18px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;margin:0}
+pre .c{color:#a9958c}
+pre .k{color:#7fd0d8}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.codehead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:8px}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.reco{border:2px solid var(--ink);border-radius:8px;padding:clamp(16px,3vw,28px);background:var(--bg)}
+.reco ol{margin:8px 0 0;padding-left:1.2em}
+.reco li{margin-bottom:8px}
+ul.tight{padding-left:1.2em;margin:6px 0}
+ul.tight li{margin-bottom:6px}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rung{grid-template-columns:5.6em minmax(0,1fr) 3.6em}.rung .val{font-size:18px}.flow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;flex:none}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .9s cubic-bezier(.2,.7,.2,1)}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="in hero">
+  <div>
+   <p class="muted small">Case study · dbt + SQL · built on simulated data</p>
+   <h1>Two missed payments in a row flag almost every dropout, with weeks to spare</h1>
+   <p class="lede">A debt-counselling firm asked whether a two-person retention team would pay for itself. I built the data pipeline in dbt, found the warning sign, sized the call list and worked out the break-even.</p>
+   <div class="figs">
+    <div><div class="fig-n" data-k="dropped"></div><div class="fig-l">of <span data-k="plans"></span> clients dropped out after their plan was accepted</div></div>
+    <div><div class="fig-n" data-k="yr1"></div><div class="fig-l">drop out within their first year on a plan</div></div>
+    <div><div class="fig-n" data-k="caught"></div><div class="fig-l">of dropouts missed 2+ payments in a row first</div></div>
+    <div><div class="fig-n" data-k="breakeven"></div><div class="fig-l">dropouts prevented a month pays for two callers</div></div>
+   </div>
+  </div>
+  <div>
+   <p class="chart-h">Share who drop out within 3 months, by payments missed in a row</p>
+   <p class="muted small">Every client-month on a plan, <span data-k="sign_n"></span> observations</p>
+   <div class="ladder" id="ladder" role="img" aria-label="Dropout within 3 months rises from under 1% with no missed payments to about half after three missed in a row"></div>
+   <p class="note">The retention team calls at the second missed payment: about 1 in 5 of those clients would otherwise drop out within 3 months.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="nav"><div class="in">
+ <a href="#brief">The brief</a><a href="#answers">Answers</a><a href="#dashboard">Dashboard</a><a href="#build">How it's built</a><a href="#recommendation">Recommendation</a>
+</div></nav>
+
+<section class="band alt" id="brief"><div class="in cols">
+ <div>
+  <h2>The brief: should we fund a retention team?</h2>
+  <p>The Head of Client Success at Cyberdyne Debt Counselling (fictional) wanted a one-page recommendation for the January budget meeting, and a dashboard team leads could check every month. Finance's working assumptions: an active client brings in <b>R400 a month</b> after costs, and each caller costs <b>R25,000 a month</b>.</p>
+  <p class="muted small">"I'm not technical… Please don't give me a model nobody can explain." So the warning sign is one rule anyone can apply from a payment history.</p>
+ </div>
+ <blockquote>
+  <p><b>1. How big is the problem?</b> How many clients drop out, and how soon after their plan starts?</p>
+  <p><b>2. Are there warning signs?</b> What happens in the months before someone drops out?</p>
+  <p><b>3. Who would the team call?</b> How many calls a month? Could two people cope?</p>
+  <p style="margin:0"><b>4. Is it worth it?</b> How many dropouts would the team need to prevent to pay for itself?</p>
+ </blockquote>
+</div></section>
+
+<section class="band" id="answers"><div class="in">
+ <h2>About 1 in 9 clients drop out in their first year, typically around month <span data-k="median_m"></span></h2>
+ <div class="cols" style="margin-top:18px">
+  <div class="q">
+   <h3><span class="num">1</span> How soon clients drop out</h3>
+   <p class="muted small">Cumulative share dropped out, by months since the plan started (life table, so newer clients count only for the months observed)</p>
+   <div class="fig" id="f-curve"></div>
+  </div>
+  <div class="q">
+   <h3><span class="num">1</span> Dropouts per month</h3>
+   <p class="muted small">About <span data-k="avg_drop"></span> a month over the last year, rising as the client book grows</p>
+   <div class="fig" id="f-drops"></div>
+  </div>
+ </div>
+ <div class="cols" style="margin-top:28px">
+  <div class="q">
+   <h3><span class="num">2</span> The warning sign is missed payments in a row</h3>
+   <p><span data-k="caught_n"></span> of the <span data-k="dropped2"></span> dropouts had missed at least two payments in a row before leaving. From the day the list is produced to the dropout averages <b><span data-k="lead"></span> days</b>. Being behind overall is a weak sign: many clients who still pay carry old arrears.</p>
+  </div>
+  <div class="q">
+   <h3><span class="num">3</span> About <span data-k="calls_mo"></span> cases a month, or <span data-k="per_day"></span> per caller per day</h3>
+   <p>About <span data-k="avg_new"></span> clients a month reach two missed payments and about <span data-k="avg_fu"></span> are follow-ups at three or more. Two people can cope. Clients who miss one payment (about <span data-k="avg_watch"></span> a month) are too many to call and get an SMS instead.</p>
+  </div>
+ </div>
+ <div class="q" style="margin-top:28px">
+  <h3><span class="num">4</span> Two callers cost R50,000 a month, the same as 125 months of client fees</h3>
+  <p>How many dropouts the team must prevent depends on how long a rescued client stays. Of the ~<span data-k="avg_new2"></span> clients a month on the new list, about <span data-k="expected"></span> would normally drop out within 3 months.</p>
+  <div class="scroll"><table id="t-be"><thead><tr><th>A rescued client stays another…</th><th class="n">Worth</th><th class="n">Dropouts to prevent a month</th><th class="n">Share of expected dropouts</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="dashboard"><div class="in">
+ <h2>The monthly dashboard for team leads</h2>
+ <p>Built from the dbt marts and refreshed with <code>dbt build</code> plus one script. The full version in the repo also lists every client on this month's call list; this page shows the totals only.</p>
+ <div class="tiles">
+  <div class="tile"><div class="fig-l">Clients on a plan</div><div class="fig-n" data-k="d_on"></div><div class="fig-l" data-k="d_on_n"></div></div>
+  <div class="tile"><div class="fig-l">Dropped out this month</div><div class="fig-n" data-k="d_drop"></div><div class="fig-l" data-k="d_drop_n"></div></div>
+  <div class="tile"><div class="fig-l">Call list this month</div><div class="fig-n" data-k="d_calls"></div><div class="fig-l" data-k="d_calls_n"></div></div>
+  <div class="tile"><div class="fig-l">Hit rate of the new list</div><div class="fig-n" data-k="d_hit"></div><div class="fig-l" data-k="d_hit_n"></div></div>
+ </div>
+ <div class="cols">
+  <div class="panel">
+   <p class="chart-h">Call list size per month</p>
+   <div class="legend"><span><i style="background:var(--teal)"></i>New: 2 missed in a row</span><span><i style="background:var(--claret)"></i>Follow-up: 3+ missed</span></div>
+   <div class="fig" id="f-calls"></div>
+  </div>
+  <div class="panel">
+   <p class="chart-h">Hit rate: share of the new list who dropped out within 3 months</p>
+   <p class="muted small">Measured before any calls. The pilot's goal is to push this down to about <span data-k="target"></span></p>
+   <div class="fig" id="f-hit"></div>
+  </div>
+ </div>
+ <div class="cols" style="margin-top:20px">
+  <div class="panel">
+   <p class="chart-h">This month's list by months on plan</p>
+   <div id="h-mop"></div>
+  </div>
+  <div class="panel">
+   <p class="chart-h">This month's list by instalments behind</p>
+   <div id="h-behind"></div>
+   <p class="note">Spread across <span data-k="cons"></span> consultants. Contact details stay in the CRM (POPIA): the list carries client IDs only.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="build"><div class="in">
+ <h2>How it's built: a layered dbt project with <span data-k="tests"></span> tests, running on DuckDB or Databricks</h2>
+ <div class="flow">
+  <div class="stn"><h3>Raw files</h3><p>Seven CSV extracts, payments in monthly load files</p></div>
+  <div class="stn"><h3>Bronze</h3><p>7 <code>raw_*</code> tables, all text, plus source file and load time</p></div>
+  <div class="stn"><h3>Staging</h3><p>4 <code>stg_*</code> views: dedupe, parse dates and rand amounts, standardise values</p></div>
+  <div class="stn"><h3>Intermediate</h3><p>Plan per client, instalment per plan version, net paid per month</p></div>
+  <div class="stn"><h3>Marts</h3><p><code>fct_client_month</code>: <span data-k="fct_rows"></span> client-months, plus 3 dashboard marts</p></div>
+ </div>
+
+ <div class="cols" style="margin-top:28px">
+  <div>
+   <h3>The extracts were messy on purpose. What I found and fixed</h3>
+   <div class="scroll"><table class="stack" id="t-issues"><thead><tr><th>Problem</th><th class="n">Rows</th><th>Fix</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+   <h3>Two bugs that would have faked the warning sign</h3>
+   <p><b>Debit orders on the 1st sometimes run on the 30th or 31st.</b> Grouped by calendar month, that looked like a missed month followed by a double payment. A double payment now covers the next month, which removed <b data-k="false_miss"></b> false missed months.</p>
+   <p><b>First payments before the first due month were dropped.</b> <span data-k="pre_due"></span> clients paid early, so their arrears were overstated by one instalment for good. Those payments now roll into the first month.</p>
+   <p class="muted small">About <span data-k="late"></span> of payments load more than 4 days late, so the call list says to check the latest payment before phoning.</p>
+  </div>
+ </div>
+
+ <div class="cols" style="margin-top:28px">
+  <div>
+   <div class="codehead"><h3>Missed payments in a row: a gaps-and-islands count</h3><button type="button" data-copy="sql1">Copy</button></div>
+<pre id="sql1"><span class="c">-- every paid month starts a new group; count misses inside it</span>
+<span class="k">flagged as</span> (
+    <span class="k">select</span> *,
+        <span class="k">sum</span>(<span class="k">case when not</span> missed <span class="k">then</span> 1 <span class="k">else</span> 0 <span class="k">end</span>) <span class="k">over</span> (
+            <span class="k">partition by</span> client_id <span class="k">order by</span> month_start
+        ) <span class="k">as</span> paid_streak_group
+    <span class="k">from</span> missed
+)
+<span class="k">select</span> client_id, month_start,
+    <span class="k">sum</span>(<span class="k">case when</span> missed <span class="k">then</span> 1 <span class="k">else</span> 0 <span class="k">end</span>) <span class="k">over</span> (
+        <span class="k">partition by</span> client_id, paid_streak_group
+        <span class="k">order by</span> month_start
+    ) <span class="k">as</span> consecutive_missed
+<span class="k">from</span> flagged</pre>
+  </div>
+  <div>
+   <div class="codehead"><h3>One model, two engines: dispatched macros</h3><button type="button" data-copy="sql2">Copy</button></div>
+<pre id="sql2"><span class="k">{% macro</span> add_months(date_expr, n) <span class="k">%}</span>
+  {{ return(adapter.dispatch(<span class="c">'add_months'</span>)(date_expr, n)) }}
+<span class="k">{% endmacro %}</span>
+
+<span class="c">{# Databricks / Spark #}</span>
+<span class="k">{% macro</span> default__add_months(date_expr, n) <span class="k">%}</span>
+add_months({{ date_expr }}, {{ n }})
+<span class="k">{% endmacro %}</span>
+
+<span class="c">{# DuckDB, for local runs #}</span>
+<span class="k">{% macro</span> duckdb__add_months(date_expr, n) <span class="k">%}</span>
+cast({{ date_expr }} + to_months(cast({{ n }} as integer)) as date)
+<span class="k">{% endmacro %}</span></pre>
+   <p class="note">The same pattern covers reading landing files, parsing mixed date formats and number series. Locally the whole project builds in about 2 seconds.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="recommendation"><div class="in cols">
+ <div class="reco">
+  <h2>Recommendation: a six-month pilot with two callers</h2>
+  <ol>
+   <li>Call every client who misses <b>two payments in a row</b>; call again at three or more.</li>
+   <li>Send an automatic SMS at the first missed payment.</li>
+   <li>Keep the team if dropouts among called clients fall by about <b><span data-k="be12"></span> a month</b>, which brings the hit rate from <span data-k="hit2"></span> to about <span data-k="target2"></span>.</li>
+  </ol>
+ </div>
+ <div>
+  <h3>Limitations</h3>
+  <ul class="tight">
+   <li>All data is simulated by a script in the repo. In that simulation, dropout is driven by missed payments, so the warning sign is cleaner than real data would give.</li>
+   <li>The data can't say how many clients a call saves. That is what the pilot tests: leaving a random 1 in 5 flagged clients uncalled gives a fair comparison.</li>
+   <li>Break-even rests on Finance's R400 and R25,000 assumptions and on how long a rescued client stays (12 months as the middle case; most plans run 2 to 5 years).</li>
+  </ul>
+  <h3 style="margin-top:18px">Stack</h3>
+  <p class="small">dbt Core 1.12 · DuckDB (local) and Databricks · SQL · Python for the data simulator and page builds. Deliverables: <code>docs/recommendation.md</code> (one page), <code>docs/retention_dashboard.html</code>, this page.</p>
+ </div>
+</div></section>
+
+<footer class="band"><div class="in">Cyberdyne Debt Counselling is fictional, and all people, IDs and figures come from <code>scripts/simulate_debt_review.py</code> (seed 42). Data to 30 November 2026.</div></footer>
+
+<script>
+{
+const D = __DATA__;
+const S = D.stats, I = S.issues;
+const FEE = 400, CALLER = 25000, CALLERS = 2, WORKDAYS = 20;
+const fmt = (v, d = 0) => Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+const mdate = (m, long) => { const [y, mo] = m.split("-"); return new Date(Date.UTC(+y, +mo - 1, 1)).toLocaleString("en-GB", { month: long ? "long" : "short", year: long || mo === "01" ? "numeric" : undefined, timeZone: "UTC" }); };
+const setK = (k, t) => { for (const e of document.querySelectorAll(`[data-k="${k}"]`)) e.textContent = t; };
+
+const M = D.monthly;
+const last = M[M.length - 1], prev = M[M.length - 2];
+const yr = M.slice(-12);
+const avg = (a, f) => a.reduce((s, r) => s + f(r), 0) / a.length;
+const done = M.filter((r) => r.rate != null);
+const recent = done.slice(-6);
+const hit = recent.reduce((s, r) => s + r.rate * r.nw, 0) / recent.reduce((s, r) => s + r.nw, 0);
+const avgNew = avg(yr, (r) => r.nw), avgFu = avg(yr, (r) => r.fu);
+const expected = avgNew * hit;
+const cm = (CALLER * CALLERS) / FEE;
+const be12 = cm / 12;
+const target = (expected - be12) / avgNew;
+const curveAt = (m) => (D.curve.find((r) => r.m === m) || {}).v;
+const yr1 = curveAt(12);
+
+// figures in text
+setK("dropped", fmt(S.dropped)); setK("dropped2", fmt(S.dropped)); setK("plans", fmt(S.plans));
+setK("yr1", "1 in " + Math.round(1 / yr1));
+setK("caught", pct(S.flagged_before / S.dropped, 1)); setK("caught_n", fmt(S.flagged_before));
+setK("breakeven", "≈" + Math.round(be12));
+setK("sign_n", fmt(D.signs.reduce((s, r) => s + r.n, 0)));
+setK("median_m", fmt(S.median_drop_month));
+setK("avg_drop", fmt(avg(yr, (r) => r.drop)));
+setK("lead", fmt(S.lead_days));
+setK("calls_mo", fmt(Math.round((avgNew + avgFu) / 10) * 10));
+setK("per_day", fmt((avgNew + avgFu) / (CALLERS * WORKDAYS)));
+setK("avg_new", fmt(Math.round(avgNew / 10) * 10)); setK("avg_new2", fmt(Math.round(avgNew / 10) * 10));
+setK("avg_fu", fmt(Math.round(avgFu / 10) * 10));
+setK("avg_watch", fmt(Math.round(avg(yr, (r) => r.watch) / 50) * 50));
+setK("expected", fmt(expected));
+setK("target", pct(target)); setK("target2", pct(target)); setK("hit2", pct(hit));
+setK("be12", fmt(be12));
+setK("fct_rows", fmt(S.fct_rows));
+setK("false_miss", fmt(I.false_miss)); setK("pre_due", fmt(I.pre_due)); setK("late", pct(I.late));
+setK("cons", fmt(S.call_consultants));
+setK("tests", "43");
+const callsNow = last.nw + last.fu;
+setK("d_on", fmt(last.onplan)); setK("d_on_n", `${mdate(last.m, true)} · ${last.onplan >= prev.onplan ? "+" : "−"}${fmt(Math.abs(last.onplan - prev.onplan))} since ${mdate(prev.m, true).split(" ")[0]}`);
+setK("d_drop", fmt(last.drop)); setK("d_drop_n", `${mdate(prev.m, true).split(" ")[0]}: ${fmt(prev.drop)} · 12-month average: ${fmt(avg(yr, (r) => r.drop))}`);
+setK("d_calls", fmt(callsNow)); setK("d_calls_n", `${fmt(last.nw)} new + ${fmt(last.fu)} follow-up · ${fmt(callsNow / (CALLERS * WORKDAYS))} per caller per day`);
+setK("d_hit", pct(hit)); setK("d_hit_n", `${mdate(recent[0].m, true).split(" ")[0]} to ${mdate(recent[recent.length - 1].m, true)}, the latest months with a full 3-month outcome`);
+
+// ladder (hero picture)
+{
+  const labs = ["None", "1", "2", "3 or more"], subs = ["paid this month", "missed", "in a row: call", "in a row: follow up"];
+  const host = document.getElementById("ladder");
+  host.innerHTML = D.signs.map((r, i) => `<div class="rung"><div class="lab">${labs[i]}<span>${subs[i]}</span></div><div class="track"><div class="bar${i >= 2 ? " hot" : ""}" data-w="${(r.v / 0.6) * 100}" style="width:0"></div></div><div class="val">${pct(r.v, r.v < 0.01 ? 1 : 0)}</div></div>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => { for (const b of host.querySelectorAll(".bar")) b.style.width = Math.max(0.6, +b.dataset.w) + "%"; }));
+}
+
+// break-even table
+document.querySelector("#t-be tbody").innerHTML = [6, 12, 24].map((m) => { const need = cm / m;
+  return `<tr${m === 12 ? ' style="font-weight:600"' : ""}><td>${m} months${m === 12 ? " (middle case)" : ""}</td><td class="n">R${fmt(FEE * m)}</td><td class="n">${fmt(need, 1)}</td><td class="n">${pct(need / expected)}</td></tr>`; }).join("");
+
+// issues table
+const issues = [
+  ["Duplicate client rows", I.dup_clients, "Keep one row per client_id"],
+  ["Payments re-sent in a later file", I.resent, "Dedupe on payment_id, earliest load wins"],
+  ["Amounts like “R1 234,56”", I.rand, "Strip R and spaces, decimal comma to point"],
+  ["Mixed date formats", I.dates, "Try each format in turn (parse_date macro)"],
+  ["Reversals with no type", I.rev_type, "Type from reversal_of, not the type column"],
+  ["Status in mixed case or with spaces", I.status, "lower(trim()) then accepted_values test"],
+  ["Province case and spacing", I.province, "Standardise against a provinces seed"],
+  ["Restructured plans (version 2)", I.v2, "Instalment by effective date per version"],
+  ["Payments for unknown clients", I.orphans, "Relationship test set to warn"],
+];
+document.querySelector("#t-issues tbody").innerHTML = issues.map(([a, n, b]) => `<tr><td data-l="Problem">${a}</td><td class="n" data-l="Rows">${fmt(n)}</td><td data-l="Fix">${b}</td></tr>`).join("");
+
+// horizontal breakdowns
+const hbars = (id, data) => { const mx = Math.max(...data.map((d) => d.n));
+  document.getElementById(id).innerHTML = data.map((d) => `<div class="hrow"><span>${d.b}</span><div class="t"><b style="width:${(d.n / mx) * 100}%"></b></div><span class="v">${fmt(d.n)}</span></div>`).join(""); };
+hbars("h-mop", D.call_mop.map((d) => ({ b: d.b + " months", n: d.n })));
+hbars("h-behind", D.call_behind);
+
+// copy buttons
+for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = "Copied"; }
+  catch (e) { b.textContent = "Select and copy"; }
+  setTimeout(() => (b.textContent = "Copy"), 1600);
+});
+
+// SVG charts
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); for (const s of [1, 2, 2.5, 5, 10]) if (s * p >= v) return s * p; return v; };
+const tipIn = (box) => { let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; box.appendChild(t); } return t; };
+const showTip = (t, box, x, y, html) => { t.innerHTML = html; t.style.display = "block"; const tw = t.offsetWidth;
+  t.style.left = Math.max(0, Math.min(box.clientWidth - tw, x - tw / 2)) + "px"; t.style.top = Math.max(-8, y - t.offsetHeight - 10) + "px"; };
+
+function axisY(svg, W, ml, mr, y, ymax, f) { for (let i = 0; i <= 4; i++) { const v = (ymax / 4) * i;
+  el("line", { x1: ml, x2: W - mr, y1: y(v), y2: y(v), stroke: "var(--rule)", "stroke-width": i ? 1 : 1.5 }, svg);
+  el("text", { x: ml - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = f(v); } }
+
+function bars(box, rows, series, label) {
+  const svg = box.querySelector("svg") || el("svg", { role: "img", "aria-label": label }, box);
+  svg.innerHTML = ""; const W = box.clientWidth, H = box.clientHeight, ml = 40, mr = 6, mt = 22, mb = 26;
+  const tot = rows.map((r) => series.reduce((s, x) => s + r[x.k], 0));
+  const ymax = nice(Math.max(...tot) * 1.05), pw = W - ml - mr, ph = H - mt - mb, bw = pw / rows.length, gap = Math.max(1.5, bw * 0.22);
+  const y = (v) => mt + ph - (v / ymax) * ph;
+  axisY(svg, W, ml, mr, y, ymax, (v) => fmt(v));
+  const every = Math.ceil(rows.length / Math.max(3, Math.floor(pw / 56)));
+  const tip = tipIn(box);
+  rows.forEach((r, i) => { const x = ml + i * bw + gap / 2, w = bw - gap; let base = 0;
+    series.forEach((s, si) => { const v = r[s.k]; if (!v) return; const h = (v / ymax) * ph - (si ? 1.5 : 0);
+      el("rect", { x, y: y(base + v), width: w, height: Math.max(0, h), fill: s.c, rx: si === series.length - 1 ? Math.min(3, w / 3) : 0 }, svg); base += v; });
+    if ((rows.length - 1 - i) % every === 0) el("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle" }, svg).textContent = mdate(r.m);
+    const hit = el("rect", { x: ml + i * bw, y: mt, width: bw, height: ph, fill: "transparent" }, svg);
+    hit.addEventListener("pointerenter", () => showTip(tip, box, x + w / 2, y(tot[i]), `<b>${mdate(r.m, true)}</b>` + series.map((s) => `<div>${s.n}: <b>${fmt(r[s.k])}</b></div>`).join("") + (series.length > 1 ? `<div>Total: <b>${fmt(tot[i])}</b></div>` : "")));
+    hit.addEventListener("pointerleave", () => (tip.style.display = "none")); });
+  const li = rows.length - 1;
+  el("text", { x: ml + li * bw + bw / 2, y: y(tot[li]) - 7, "text-anchor": "end", class: "strong" }, svg).textContent = fmt(tot[li]);
+}
+
+function line(box, pts, opts) {
+  const svg = box.querySelector("svg") || el("svg", { role: "img", "aria-label": opts.label }, box);
+  svg.innerHTML = ""; const W = box.clientWidth, H = box.clientHeight, ml = 44, mr = 12, mt = 22, mb = 26;
+  const xs = pts.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const ymax = opts.ymax || nice(Math.max(...pts.map((p) => p.y)) * 1.15);
+  const x = (v) => ml + ((v - x0) / (x1 - x0)) * (W - ml - mr), y = (v) => mt + (1 - v / ymax) * (H - mt - mb);
+  axisY(svg, W, ml, mr, y, ymax, (v) => pct(v));
+  for (const t of opts.ticks(W)) el("text", { x: x(t.x), y: H - 6, "text-anchor": "middle" }, svg).textContent = t.l;
+  if (opts.ref != null) { el("line", { x1: ml, x2: W - mr, y1: y(opts.ref), y2: y(opts.ref), stroke: "var(--claret)", "stroke-dasharray": "4 4", "stroke-width": 1.5 }, svg);
+    el("text", { x: W - mr, y: y(opts.ref) - 6, "text-anchor": "end", class: "strong" }, svg).textContent = opts.refLabel; }
+  el("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${x(p.x)},${y(p.y)}`).join(""), fill: "none", stroke: "var(--teal)", "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+  for (const a of opts.marks || []) { const p = pts.find((q) => q.x === a.x); if (!p) continue;
+    el("circle", { cx: x(p.x), cy: y(p.y), r: 4.5, fill: "var(--teal)", stroke: "var(--bg)", "stroke-width": 2 }, svg);
+    el("text", { x: x(p.x) - 8, y: y(p.y) - 10, "text-anchor": "end", class: "strong" }, svg).textContent = a.l(p); }
+  const dot = el("circle", { r: 4.5, fill: "var(--teal)", stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const ov = el("rect", { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb, fill: "transparent" }, svg), tip = tipIn(box);
+  ov.addEventListener("pointermove", (e) => { const b = svg.getBoundingClientRect(), px = e.clientX - b.left;
+    let best = pts[0]; for (const p of pts) if (Math.abs(x(p.x) - px) < Math.abs(x(best.x) - px)) best = p;
+    dot.setAttribute("cx", x(best.x)); dot.setAttribute("cy", y(best.y)); dot.setAttribute("visibility", "visible");
+    showTip(tip, box, x(best.x), y(best.y), opts.tip(best)); });
+  ov.addEventListener("pointerleave", () => { tip.style.display = "none"; dot.setAttribute("visibility", "hidden"); });
+}
+
+const idx = (m) => M.findIndex((r) => r.m === m);
+const drawers = {
+  "f-curve": (b) => line(b, D.curve.map((r) => ({ x: r.m, y: r.v, n: r.n })), { label: "Cumulative dropout by month on plan",
+    ticks: (W) => [1, 6, 12, 18, 24, 30].filter((m) => m <= D.curve[D.curve.length - 1].m && (W > 420 || m % 12 === 0 || m === 1)).map((m) => ({ x: m, l: m === 1 ? "Month 1" : String(m) })),
+    marks: [{ x: 12, l: (p) => `${pct(p.y)} by month 12` }, { x: 24, l: (p) => `${pct(p.y)} by month 24` }],
+    tip: (p) => `<b>Month ${p.x} on plan</b><div>Dropped out by now: <b>${pct(p.y, 1)}</b></div><div class="muted">${fmt(p.n)} clients observed</div>` }),
+  "f-drops": (b) => bars(b, M, [{ k: "drop", n: "Dropouts", c: "var(--teal)" }], "Dropouts per month"),
+  "f-calls": (b) => bars(b, M, [{ k: "nw", n: "New: 2 missed", c: "var(--teal)" }, { k: "fu", n: "Follow-up: 3+ missed", c: "var(--claret)" }], "Call list size per month"),
+  "f-hit": (b) => line(b, done.map((r) => ({ x: idx(r.m), y: r.rate, m: r.m, n: r.nw })), { label: "Hit rate of the new call list by month", ymax: 0.3,
+    ticks: (W) => done.filter((r, i) => (done.length - 1 - i) % (W > 420 ? 4 : 8) === 0).map((r) => ({ x: idx(r.m), l: mdate(r.m) })),
+    ref: target, refLabel: `Pilot target ${pct(target)}`,
+    tip: (p) => `<b>${mdate(p.m, true)}</b><div>Dropped out within 3 months: <b>${pct(p.y, 1)}</b></div><div class="muted">of ${fmt(p.n)} new on the list</div>` }),
+};
+const ro = new ResizeObserver((entries) => { for (const e of entries) { try { drawers[e.target.id](e.target); } catch (err) { console.error(err); } } });
+for (const id in drawers) ro.observe(document.getElementById(id));
+}
+</script>
+</body>
+</html>

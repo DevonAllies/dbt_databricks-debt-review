@@ -1,0 +1,15 @@
+models:
+  - name: int_client_plan
+    columns:
+      - name: client_id
+        data_tests:
+          - not_null
+          - unique
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [active, dropped_out, completed]
+      - name: first_due_month
+        data_tests:
+          - not_null

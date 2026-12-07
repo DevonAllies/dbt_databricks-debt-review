@@ -1,0 +1,32 @@
+models:
+  - name: stg_payment_plans
+    columns:
+      - name: plan_id
+        data_tests:
+          - unique
+          - not_null
+      - name: monthly_instalment
+        data_tests:
+          - not_null
+  - name: stg_client_events
+    columns:
+      - name: client_id
+        data_tests:
+          - not_null
+      - name: event_date
+        data_tests:
+          - not_null
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - application_received
+                  - documents_complete
+                  - signed
+                  - proposal_sent
+                  - proposal_accepted
+                  - proposal_rejected
+                  - completed
+                  - dropped_out
+                  - withdrawn

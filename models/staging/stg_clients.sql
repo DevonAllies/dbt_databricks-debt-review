@@ -14,14 +14,8 @@ cleaned as (
         lower(trim(employment_status)) as employment_status,
         cast(monthly_income as decimal(12,2)) as monthly_income,
         consultant_id,
-        coalesce(
-            try_to_date(application_date, 'yyyy-MM-dd'),
-            try_to_date(application_date, 'dd/MM/yyyy'),
-            try_to_date(application_date, 'yyyy/MM/dd')) as application_date,
-        coalesce(
-            try_to_date(signed_date, 'yyyy-MM-dd'),
-            try_to_date(signed_date, 'dd/MM/yyyy'),
-            try_to_date(signed_date, 'yyyy/MM/dd')) as signed_date,
+        {{ parse_date('application_date', ['yyyy-MM-dd', 'dd/MM/yyyy', 'yyyy/MM/dd']) }} as application_date,
+        {{ parse_date('signed_date', ['yyyy-MM-dd', 'dd/MM/yyyy', 'yyyy/MM/dd']) }} as signed_date,
         lower(trim(status)) as status
     from source
 )

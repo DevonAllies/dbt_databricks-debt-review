@@ -5,3 +5,8 @@ logs/
 .user.yml
 .env
 data/
+*.duckdb
+*.duckdb.wal
+
+# generated locally; lists every client on the call list (public copy: build_dashboard.py --public)
+docs/retention_dashboard.html

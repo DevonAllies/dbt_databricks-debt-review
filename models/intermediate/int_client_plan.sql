@@ -19,7 +19,7 @@ outcomes as (
 select
     p.client_id,
     p.plan_accepted_on,
-    cast(date_trunc('month', add_months(p.plan_accepted_on, 1)) as date) as first_due_month,
+    cast(date_trunc('month', {{ add_months('p.plan_accepted_on', 1) }}) as date) as first_due_month,
     case
         when o.dropped_out_on is not null then 'dropped_out'
         when o.completed_on is not null then 'completed'
@@ -27,7 +27,7 @@ select
     end as outcome,
     coalesce(o.dropped_out_on, o.completed_on) as outcome_on,
     case
-        when o.dropped_out_on is not null then add_months(cast(date_trunc('month', o.dropped_out_on) as date), -1)
+        when o.dropped_out_on is not null then {{ add_months("cast(date_trunc('month', o.dropped_out_on) as date)", -1) }}
         when o.completed_on is not null then cast(date_trunc('month', o.completed_on) as date)
         else cast(date_trunc('month', date '{{ var("as_of_date") }}') as date)
     end as last_month_on_plan 

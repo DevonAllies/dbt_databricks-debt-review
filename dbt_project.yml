@@ -3,7 +3,8 @@ version: "1.0.0"
 profile: debt_review_analytics
 
 vars:
-  landing_path: /Volumes/debt_review/raw/landing
+  landing_path: /Volumes/debt_review/raw/landing   # Databricks
+  local_landing_path: data/raw                      # DuckDB (target: local)
   as_of_date: "2026-11-30"
 
 models:

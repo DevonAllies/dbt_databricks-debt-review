@@ -11,10 +11,7 @@ cleaned as (
     select
         payment_id,
         client_id,
-        coalesce(
-            try_to_date(paid_on, 'yyyy-MM-dd'),
-            try_to_date(paid_on, 'dd/MM/yyyy')
-        ) as paid_on,
+        {{ parse_date('paid_on', ['yyyy-MM-dd', 'dd/MM/yyyy']) }} as paid_on,
         cast(
             replace(
                 replace(

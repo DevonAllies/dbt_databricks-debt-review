@@ -2,7 +2,12 @@
 
 dbt project answering *"Should we fund a retention team?"* for a (fictional)
 debt-counselling business. Brief: `docs/business_brief.md`. Answer:
-`docs/recommendation.md`. Team-lead dashboard: `docs/retention_dashboard.html`.
+`docs/recommendation.md`. Write-up with the dashboard:
+[devonallies.co.za/projects/debt-review-retention](https://devonallies.co.za/projects/debt-review-retention/).
+
+The team-lead dashboard (`docs/retention_dashboard.html`) is generated, not
+committed, because it lists every client on the month's call list. Build it
+with the steps below.
 
 ## Run it locally (DuckDB)
 
@@ -10,7 +15,7 @@ debt-counselling business. Brief: `docs/business_brief.md`. Answer:
 uv pip install --python .venv/bin/python dbt-duckdb   # once
 source .venv/bin/activate
 dbt build                                             # seeds, models, tests -> target/debt_review.duckdb
-python scripts/build_dashboard.py                     # refresh docs/retention_dashboard.html
+python scripts/build_dashboard.py                     # build docs/retention_dashboard.html (with the call list)
 python scripts/build_portfolio.py                     # refresh docs/portfolio.html (case study, totals only)
 ```
 

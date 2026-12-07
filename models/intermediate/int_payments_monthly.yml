@@ -1,0 +1,12 @@
+models:
+  - name: int_payments_monthly
+    columns:
+      - name: client_id
+        data_tests:
+          - not_null
+      - name: month_start
+        data_tests:
+          - not_null
+      - name: net_paid
+        data_tests:
+          - not_null

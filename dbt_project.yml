@@ -4,6 +4,7 @@ profile: debt_review_analytics
 
 vars:
   landing_path: /Volumes/debt_review/raw/landing
+  as_of_date: "2026-11-30"
 
 models:
   debt_review_analytics:

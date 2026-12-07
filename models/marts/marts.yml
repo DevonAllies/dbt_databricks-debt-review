@@ -1,0 +1,51 @@
+models:
+  - name: dim_month
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  - name: fct_client_month
+    description: >
+      One row per client per month on an accepted plan. A month is
+      missed when less than half the instalment came in, unless a
+      double instalment was paid the month before.
+    columns:
+      - name: client_id
+        data_tests: [not_null]
+      - name: month_start
+        data_tests: [not_null]
+      - name: amount_due
+        data_tests: [not_null]
+      - name: consecutive_missed
+        description: Missed months in a row up to and including this month
+        data_tests: [not_null]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [active, dropped_out, completed]
+
+  - name: mart_retention_monthly
+    description: Monthly summary for the team-lead retention dashboard
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  - name: mart_call_list
+    description: This month's retention call list (2+ missed payments in a row)
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: priority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - '1. Follow-up: 3+ missed in a row'
+                  - '2. New: 2 missed in a row'
+
+  - name: mart_dropout_curve
+    description: Cumulative dropout rate by month on plan (life table)
+    columns:
+      - name: month_on_plan
+        data_tests: [unique, not_null]

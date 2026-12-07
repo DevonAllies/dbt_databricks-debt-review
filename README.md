@@ -16,7 +16,6 @@ uv pip install --python .venv/bin/python dbt-duckdb   # once
 source .venv/bin/activate
 dbt build                                             # seeds, models, tests -> target/debt_review.duckdb
 python scripts/build_dashboard.py                     # build docs/retention_dashboard.html (with the call list)
-python scripts/build_portfolio.py                     # refresh docs/portfolio.html (case study, totals only)
 ```
 
 The `local` target in `~/.dbt/profiles.yml` is the default. Raw CSVs are read
